@@ -28,11 +28,16 @@ def home_pg():
     rs = client.execute("SELECT id, body FROM posts ORDER BY id DESC")
     s = ""
     for row in rs.rows:
-        s += f"<p>{row['body']}</p>"
+        s += f"<p>{row['body']}</p><form method='post' action='/delete/{row['id']}'> <button type='submit'>Delete</button></form>"
     return text.replace("</body>", f"{s}</body>")
 
 
 @app.post("/add")
 def post_pg(txt: str = Form(...)):
     client.execute("INSERT INTO posts(body) VALUES(?)", [txt])
+    return RedirectResponse("/", status_code=303)
+
+@app.post("/delete/{post_id}")
+def delete_post(post_id:int):
+    client.execute("DELETE FROM posts WHERE id=(?)",(post_id,))
     return RedirectResponse("/", status_code=303)
